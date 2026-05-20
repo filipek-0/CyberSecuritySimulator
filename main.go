@@ -44,7 +44,7 @@ func (n *Network) Update(malware Malware) {
 }
 
 func main() {
-	//network := initialiseNetwork()
+	StartServer()
 
 	// number of routers, number of total nodes
 	network := generateSubnetNetwork(3, 10)
