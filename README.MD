@@ -5,4 +5,5 @@ A cybersecurity simulation sandbox, which shows how malwares spread in an interc
 ## Tech Stack
 
 **Backend:** Go (Golang)
+
 **Frontend:** JavaScript (HTML5 Canvas) via WebSockets

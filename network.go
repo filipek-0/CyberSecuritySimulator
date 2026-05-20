@@ -1,11 +1,79 @@
 package main
 
 import (
+	rand "math/rand"
 	fmt "fmt"
 	strings "strings"
 )
 
-func InitialiseNetwork() *Network {
+func generateSubnetNetwork(routersCount int, count int) *Network {
+	network := &Network{
+		Nodes: make(map[int]*Node),
+		Edges: make(map[int][]int),
+	}
+
+	// generate 3 routers that will have local tree topology with workstations/servers
+	for id := 1; id <= routersCount; id++ {
+		network.Nodes[id] = &Node{
+			ID:         id,
+			Name:       fmt.Sprintf("Router-%d", id),
+			OS:         "Linux",
+			OpenPorts:  []int{22, 80},
+			Status:     "Healthy",
+			PatchLevel: 8,
+			Metrics: map[string]int{
+				"cpu_max":   3200,
+				"cpu_usage": 300,
+				"ram_max":   16,
+				"ram_usage": 6	,
+			},
+			ImpactState: "None",
+		}
+	}
+
+	// Interconnect all routers to each other (complete graph)
+	for i := 1; i <= routersCount; i++ {
+		for j := 1; j <= routersCount; j++ {
+			if i != j {
+				network.Edges[i] = append(network.Edges[i], j)
+			}
+		}
+	}
+
+	for id := 4; id <= count; id++ {
+		routerID := (id % routersCount) + 1
+
+		name := fmt.Sprintf("Workstation-%d", id)
+		os :=  OSWindows
+		ports := []int{445}
+		if id % 5 == 0 { // Every 5th machine is a Linux server
+			name = fmt.Sprintf("Server-%d", id)
+			os = OSLinux
+			ports = []int{22, 80}
+		}
+
+		network.Nodes[id] = &Node{
+			ID:         id,
+			Name:       name,
+			OS:         os,
+			OpenPorts:  ports,
+			Status:     "Healthy",
+			PatchLevel: rand.Intn(10) + 1, // random number between 1 - 10
+			Metrics: map[string]int{
+				"cpu_max":   2400,
+				"cpu_usage": 300,
+				"ram_max":   8,
+				"ram_usage": 5,
+			},
+			ImpactState: "None",
+		}
+		network.Edges[id] = append(network.Edges[id], routerID)
+		network.Edges[routerID] = append(network.Edges[routerID], id)
+	}
+	return network
+}
+
+func initialiseNetwork() *Network {
 	network := &Network{
 		Nodes: make(map[int]*Node),
 		Edges: make(map[int][]int),

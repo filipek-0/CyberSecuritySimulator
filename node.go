@@ -1,5 +1,9 @@
 package main
 
+import (
+	rand "math/rand"
+)
+
 func (n *Node) GetCPUPercentage() int {
 	if n.Metrics["cpu_max"] == 0 {
 		return 0
@@ -28,4 +32,18 @@ func portMatches(n *Node, ports []int) bool {
 		}
 	}
 	return false
+}
+
+func (n *Node) IdleMetrics() {
+	// The CPU and RAM load fluctuates on Healthy machines over time
+	if n.Status == "Healthy" && n.ImpactState == StateNone {
+		minIdleCPU := int(float64(n.Metrics["cpu_max"]) * 0.05)
+		maxIdleCPU := int(float64(n.Metrics["cpu_max"]) * 0.25)
+
+		minIdleRAM := int(float64(n.Metrics["ram_max"]) * 0.20)
+		maxIdleRAM := int(float64(n.Metrics["ram_max"]) * 0.40)
+
+		n.Metrics["cpu_usage"] = rand.Intn(maxIdleCPU-minIdleCPU) + minIdleCPU
+		n.Metrics["ram_usage"] = rand.Intn(maxIdleRAM-minIdleRAM) + minIdleRAM
+	}
 }

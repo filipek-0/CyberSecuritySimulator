@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"time"
+	//"math/rand"
 )
 
 func (n *Network) Update(malware Malware) {
@@ -10,6 +11,7 @@ func (n *Network) Update(malware Malware) {
 	newInfections := make(map[int]bool)
 
 	for _, node := range n.Nodes {
+		node.IdleMetrics()
 		if node.Status == StatusInfected {
 			// check all connected nodes
 			neighbours := n.Edges[node.ID]
@@ -42,7 +44,10 @@ func (n *Network) Update(malware Malware) {
 }
 
 func main() {
-	network := InitialiseNetwork()
+	//network := initialiseNetwork()
+
+	// number of routers, number of total nodes
+	network := generateSubnetNetwork(3, 10)
 
 	network.PrintNetwork()
 
