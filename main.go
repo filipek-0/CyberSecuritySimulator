@@ -1,0 +1,81 @@
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func (n *Network) Update(malware Malware) {
+	// store newly infected nodes in a map, so that newly infected nodes do not transfer virus the same update
+	newInfections := make(map[int]bool)
+
+	for _, node := range n.Nodes {
+		if node.Status == StatusInfected {
+			// check all connected nodes
+			neighbours := n.Edges[node.ID]
+			for _, neighbourID := range neighbours {
+				neighbour := n.Nodes[neighbourID]
+				// to be infected: 1. node must be healthy, 2. OS and port must match malware target, 3. impact > patch level
+				if neighbour.Status == StatusHealthy && neighbour.OS == malware.TargetOS &&
+					portMatches(neighbour, malware.TargetPorts) && malware.ImpactLevel >= neighbour.PatchLevel {
+					newInfections[neighbourID] = true
+				}
+			}
+		}
+	}
+
+	for id := range newInfections {
+		curr := n.Nodes[id]
+		curr.Status = StatusInfected
+
+		switch malware.Type {
+		case TypeRansomware:
+			curr.ImpactState = StateEncrypted
+			curr.Metrics["cpu_usage"] = curr.Metrics["cpu_max"]
+			curr.Metrics["ram_usage"] = curr.Metrics["ram_max"]
+		case TypeDDoS:
+			curr.ImpactState = StateBotnetMember
+		case TypeWorm:
+			curr.ImpactState = StateNone
+		}
+	}
+}
+
+func main() {
+	network := InitialiseNetwork()
+
+	network.PrintNetwork()
+
+	network.Nodes[1].Status = "Infected"
+
+	malware := Malware{
+		Name:        "EvilHacker",
+		Type:        "Ransomware",
+		TargetOS:    "Windows",
+		TargetPorts: []int{445},
+		ImpactLevel: 6,
+	}
+
+	ticker := time.NewTicker(2 * time.Second)
+	defer ticker.Stop()
+
+	fmt.Printf("\n=== INITIAL STAGE ===\n")
+	network.PrintNetwork()
+
+	tickCounter := 1
+	for range ticker.C {
+		fmt.Printf("\n=== SIMULATION TICK %d ===\n", tickCounter)
+
+		// Execute the system mutations
+		network.Update(malware)
+
+		// Render your beautiful table dashboard
+		network.PrintNetwork()
+
+		tickCounter++
+		if tickCounter > 2 {
+			fmt.Println("Testing sequence complete.")
+			break
+		}
+	}
+}
