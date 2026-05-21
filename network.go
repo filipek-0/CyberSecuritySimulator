@@ -1,10 +1,51 @@
 package main
 
 import (
-	rand "math/rand"
 	fmt "fmt"
+	math "math"
+	rand "math/rand"
 	strings "strings"
 )
+
+// dynamic node position and size
+func (n *Network) calculateLayout(routersCount int, count int) {
+	// constants
+	const centerX = 0.5
+	const centerY = 0.5
+	const bigRadius = 0.2
+	const radius = 0.1
+
+	// group nodes by ParentID
+	clusters := make(map[int][]*Node)
+	// group routers
+	var routers []*Node
+
+	// logic for adding routers and nodes to correct slices
+	for _, node := range n.Nodes {
+		if node.ParentID == 0 {
+			routers = append(routers, node)
+		} else {
+			clusters[node.ParentID] = append(clusters[node.ParentID], node)
+		}
+	}
+
+	// calculate positions
+	for i, router := range routers {
+		// calculate router positions in a circle
+		bigAngle := 2 * math.Pi * float64(i) / float64(len(routers))
+		router.X = centerX + bigRadius*math.Cos(bigAngle)
+		router.Y = centerY + bigRadius*math.Sin(bigAngle)
+
+		children := clusters[router.ID]
+		size := len(children)
+		// calculate node positions around router
+		for j, child := range children {
+			angle := 2 * math.Pi * float64(j) / float64(size)
+			child.X = router.X + radius*math.Cos(angle)
+			child.Y = router.Y + radius*math.Sin(angle)
+		}
+	}
+}
 
 func generateSubnetNetwork(routersCount int, count int) *Network {
 	network := &Network{
@@ -25,9 +66,13 @@ func generateSubnetNetwork(routersCount int, count int) *Network {
 				"cpu_max":   3200,
 				"cpu_usage": 300,
 				"ram_max":   16,
-				"ram_usage": 6	,
+				"ram_usage": 6,
 			},
 			ImpactState: "None",
+			X:           0.0,
+			Y:           0.0,
+			Size:        0.015,
+			ParentID:    0,
 		}
 	}
 
@@ -44,9 +89,9 @@ func generateSubnetNetwork(routersCount int, count int) *Network {
 		routerID := (id % routersCount) + 1
 
 		name := fmt.Sprintf("Workstation-%d", id)
-		os :=  OSWindows
+		os := OSWindows
 		ports := []int{445}
-		if id % 5 == 0 { // Every 5th machine is a Linux server
+		if id%5 == 0 { // Every 5th machine is a Linux server
 			name = fmt.Sprintf("Server-%d", id)
 			os = OSLinux
 			ports = []int{22, 80}
@@ -66,7 +111,15 @@ func generateSubnetNetwork(routersCount int, count int) *Network {
 				"ram_usage": 5,
 			},
 			ImpactState: "None",
+			X:           0.0,
+			Y:           0.0,
+			Size:        0.01,
+			ParentID:    routerID,
 		}
+
+		// helper that calculates location using trigonometry
+		network.calculateLayout(routersCount, count)
+
 		network.Edges[id] = append(network.Edges[id], routerID)
 		network.Edges[routerID] = append(network.Edges[routerID], id)
 	}

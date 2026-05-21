@@ -45,7 +45,7 @@ func (n *Network) Update(malware Malware) {
 
 func main() {
 	// number of routers, number of total nodes
-	network := generateSubnetNetwork(3, 10)
+	network := generateSubnetNetwork(3, 20)
 
 	go StartServer(network)
 
@@ -61,7 +61,7 @@ func main() {
 		ImpactLevel: 6,
 	}
 
-	ticker := time.NewTicker(1 * time.Second)
+	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
 
 	fmt.Printf("\n=== INITIAL STAGE ===\n")
@@ -78,7 +78,7 @@ func main() {
 		network.PrintNetwork()
 
 		tickCounter++
-		if tickCounter > 2 {
+		if tickCounter > 20{
 			fmt.Println("Testing sequence complete.")
 			break
 		}

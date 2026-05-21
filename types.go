@@ -44,6 +44,10 @@ type Node struct {
 
 	Metrics     map[string]int `json:"metrics"`      // {"cpu_usage": 0.75, "memory_usage": 0.60}
 	ImpactState ImpactState    `json:"impact_state"` // "None", "Offline", "DDOS", "Encrypted"
+	X           float64        `json:"x"`
+	Y           float64        `json:"y"`
+	Size        float64        `json:"size"`
+	ParentID    int            `json:"parent_id"`
 }
 
 type Network struct {
