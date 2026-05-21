@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cyber Security Simulator</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+        }
+        h1 { color: #00ff66; }
+        .node-card {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+        .infected { border-color: #ff3333; color: #ff8888; }
+    </style>
+</head>
+<body>
+
+    <h1>Network</h1>
+    <div id="network-container">Loading nodes...</div>
+
+    <script>
+        async function init() {
+            try {
+                // await the response
+                const response = await fetch('http://localhost:8080/api/network');
+                if (!response.ok) {
+                throw new Error(`Response status: ${response.status}`);
+                }
+                // await for the parsing to json
+                const result = await response.json();
+                // print to console
+                console.log(result);
+                
+                // find the HTML element where we will add the nodes
+                const container = document.getElementById("network-container");
+                // clear the container so that we start fresh
+                container.innerHTML = '';
+                // iterate through the nodes
+                for (const id in result.nodes) {
+                    const node = result.nodes[id];
+
+                    const nodeElement = document.createElement('div');
+                    nodeElement.innerHTML = `${node.name} - Status ${node.status}`;
+
+                    container.appendChild(nodeElement);
+                }
+            } catch(error) {
+                console.error(error.message);
+            }
+        }
+
+        init();
+        // rerfresh the JSON responses every 1 second
+        setInterval(init, 1000);
+    </script>
+</body>
+</html>

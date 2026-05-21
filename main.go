@@ -47,7 +47,7 @@ func main() {
 	// number of routers, number of total nodes
 	network := generateSubnetNetwork(3, 10)
 
-	StartServer(network)
+	go StartServer(network)
 
 	network.PrintNetwork()
 
@@ -61,7 +61,7 @@ func main() {
 		ImpactLevel: 6,
 	}
 
-	ticker := time.NewTicker(2 * time.Second)
+	ticker := time.NewTicker(1 * time.Second)
 	defer ticker.Stop()
 
 	fmt.Printf("\n=== INITIAL STAGE ===\n")

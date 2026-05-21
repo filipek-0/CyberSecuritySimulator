@@ -11,6 +11,9 @@ var net *Network
 func NetworkAPIHandler(w http.ResponseWriter, r *http.Request) {
 	// browser to expect JSON not plaintext
 	w.Header().Set("Content-Type", "application/json")
+	// allow any frontend application to access this data (by default JS is blocked from reading any data)
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+
 	// convert network into JSON using Marshall
 	jsonData, err := json.Marshal(net)
 	if err != nil {
