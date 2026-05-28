@@ -12,8 +12,12 @@ func (n *Network) calculateLayout(routersCount int, count int) {
 	// constants
 	const centerX = 0.5
 	const centerY = 0.5
-	const bigRadius = 0.2
+	var bigRadius = 0.2
 	const radius = 0.1
+
+	if routersCount > 4 {
+		bigRadius = 0.3
+	}
 
 	// group nodes by ParentID
 	clusters := make(map[int][]*Node)
@@ -85,8 +89,8 @@ func generateSubnetNetwork(routersCount int, count int) *Network {
 		}
 	}
 
-	for id := 4; id <= count; id++ {
-		routerID := (id % routersCount) + 1
+	for id := routersCount + 1; id <= count; id++ {
+		routerID := rand.Intn(routersCount) + 1
 
 		name := fmt.Sprintf("Workstation-%d", id)
 		os := OSWindows
@@ -215,6 +219,7 @@ func (n *Network) PrintNetwork() {
 		fmt.Printf("%-5d | %-15s | %-10s | %-10s | %-10s | %-5d | %-5d\n",
 			id, node.Name, node.OS, node.Status, node.ImpactState, cpuPercent, ramPercent)
 	}
+	return
 	fmt.Println(strings.Repeat("=", 78))
 	fmt.Println("Connections:")
 	fmt.Println(strings.Repeat("-", 78))

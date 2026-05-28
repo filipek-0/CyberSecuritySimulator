@@ -61,4 +61,5 @@ type Malware struct {
 	TargetOS    OS          `json:"target_os"` // "Windows", "Linux", "MacOS"
 	TargetPorts []int       `json:"target_ports"`
 	ImpactLevel int         `json:"impact_level"` // 1 to 10
+	SpreadRate  float64     `json:"spread_rate"`  // 0.0 - 1.0
 }

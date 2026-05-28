@@ -1,3 +1,39 @@
+// CSS color mapping for node statuses
+const colorMap = {
+    'Infected': '#ec3d41',
+    'Healthy': '#9197a6',
+    'Offline': '#b78d4a'
+};
+
+// Stroke styles for connections
+const strokeStyles = {
+    routerConnection: {
+        color: '#808080',
+        width: 4
+    },
+    parentChildConnection: {
+        color: '#5b7dd4',
+        width: 2
+    }
+};
+
+// Handle canvas resizing
+function resizeCanvas() {
+    const canvas = document.getElementById('network-canvas');
+    const container = document.getElementById('canvas-container');
+    
+    if (canvas && container) {
+        canvas.width = container.clientWidth;
+        canvas.height = container.clientHeight - 40; // Subtract space for h1
+    }
+}
+
+// Resize canvas on window resize
+window.addEventListener('resize', resizeCanvas);
+
+// Initial canvas sizing
+resizeCanvas();
+
 function renderNetwork(network) {
     // canvas initialisation to render on
     const canvas = document.getElementById('network-canvas');
@@ -12,6 +48,9 @@ function renderNetwork(network) {
 
     const getX = (val) => val * canvas.width;
     const getY = (val) => val * canvas.height;
+
+    // Scale nodes based on canvas size - smaller nodes for larger screens
+    const sizeScale = canvas.width > 1200 ? 0.75 : 1;
 
     // Track drawn edges to avoid duplicates
     const drawnEdges = new Set();
@@ -60,8 +99,8 @@ function renderNetwork(network) {
         const node = network.nodes[id];
 
         ctx.beginPath();
-        ctx.arc(getX(node.x),getY(node.y), node.size * canvas.width, 0, Math.PI *2);
-        ctx.fillStyle = node.status === "Infected" ? 'red' : 'green';
+        ctx.arc(getX(node.x),getY(node.y), node.size * canvas.width * sizeScale, 0, Math.PI *2);
+        ctx.fillStyle = colorMap[node.status] || '#9197a6';
         ctx.fill();
     }
     
