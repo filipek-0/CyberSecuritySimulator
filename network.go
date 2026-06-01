@@ -55,9 +55,10 @@ func generateSubnetNetwork(routersCount int, count int) *Network {
 	network := &Network{
 		Nodes: make(map[int]*Node),
 		Edges: make(map[int][]int),
+		InfectedEdges: make(map[string]bool),
 	}
 
-	// generate 3 routers that will have local tree topology with workstations/servers
+	// generate x routers that will have local tree topology with workstations/servers
 	for id := 1; id <= routersCount; id++ {
 		network.Nodes[id] = &Node{
 			ID:         id,
@@ -65,7 +66,7 @@ func generateSubnetNetwork(routersCount int, count int) *Network {
 			OS:         "Linux",
 			OpenPorts:  []int{22, 80},
 			Status:     "Healthy",
-			PatchLevel: 8,
+			PatchLevel: rand.Intn(10) + 1,
 			Metrics: map[string]int{
 				"cpu_max":   3200,
 				"cpu_usage": 300,
@@ -93,7 +94,7 @@ func generateSubnetNetwork(routersCount int, count int) *Network {
 		routerID := rand.Intn(routersCount) + 1
 
 		name := fmt.Sprintf("Workstation-%d", id)
-		os := OSWindows
+		os := OSLinux
 		ports := []int{445}
 		if id%5 == 0 { // Every 5th machine is a Linux server
 			name = fmt.Sprintf("Server-%d", id)
@@ -117,7 +118,7 @@ func generateSubnetNetwork(routersCount int, count int) *Network {
 			ImpactState: "None",
 			X:           0.0,
 			Y:           0.0,
-			Size:        0.01,
+			Size:        0.0075,
 			ParentID:    routerID,
 		}
 

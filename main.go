@@ -9,6 +9,7 @@ import (
 func (n *Network) Update(malware Malware) {
 	// store newly infected nodes in a map, so that newly infected nodes do not transfer virus the same update
 	newInfections := make(map[int]bool)
+	newInfectedEdges := make(map[string]bool)
 
 	for _, node := range n.Nodes {
 		node.IdleMetrics()
@@ -21,9 +22,15 @@ func (n *Network) Update(malware Malware) {
 				if neighbour.Status == StatusHealthy && neighbour.OS == malware.TargetOS &&
 					portMatches(neighbour, malware.TargetPorts) && malware.ImpactLevel >= neighbour.PatchLevel {
 					newInfections[neighbourID] = true
+					key := fmt.Sprintf("%d-%d", min(node.ID, neighbourID), max(node.ID, neighbourID))
+					newInfectedEdges[key] = true;
 				}
 			}
 		}
+	}
+
+	for key := range newInfectedEdges {
+    	n.InfectedEdges[key] = true
 	}
 
 	for id := range newInfections {
@@ -56,8 +63,8 @@ func main() {
 	malware := Malware{
 		Name:        "EvilHacker",
 		Type:        "Ransomware",
-		TargetOS:    "Windows",
-		TargetPorts: []int{445},
+		TargetOS:    "Linux",
+		TargetPorts: []int{445, 22},
 		ImpactLevel: 6,
 		SpreadRate:  0.7,
 	}

@@ -53,6 +53,7 @@ type Node struct {
 type Network struct {
 	Nodes map[int]*Node `json:"nodes"` // map with node ID as key
 	Edges map[int][]int `json:"edges"` // map with node ID as key and slice of connected node IDs as value
+	InfectedEdges map[string]bool `json:"infected_edges"`
 }
 
 type Malware struct {
