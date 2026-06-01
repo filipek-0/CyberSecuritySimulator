@@ -101,7 +101,12 @@ function renderNetwork(network) {
                         ctx.beginPath();
                         ctx.moveTo(getX(node.x), getY(node.y));
                         ctx.lineTo(getX(targetNode.x), getY(targetNode.y));
-                        ctx.strokeStyle = strokeStyles.routerConnection.color;
+                        if (network.infected_edges && network.infected_edges[edgeKey]) {
+                            ctx.strokeStyle = strokeStyles.infectedConnection.color;
+                        }
+                        else {
+                            ctx.strokeStyle = strokeStyles.routerConnection.color;
+                        }
                         ctx.lineWidth = strokeStyles.routerConnection.width;
                         ctx.stroke();
                         
@@ -113,7 +118,7 @@ function renderNetwork(network) {
         }
     }
 
-    // Draw the other lines
+    // Draw infected lines between nodes and router
     for (const id in network.nodes) {
         const node = network.nodes[id];
 
