@@ -9,11 +9,11 @@ const colorMap = {
 const strokeStyles = {
     routerConnection: {
         color: '#808080',
-        width: 4
+        width: 2
     },
     parentChildConnection: {
-        color: '#5b7dd4',
-        width: 2
+        color: '#9197a6',
+        width: 1
     }
 };
 
@@ -69,8 +69,8 @@ function renderNetwork(network) {
                     ctx.beginPath();
                     ctx.moveTo(getX(node.x), getY(node.y));
                     ctx.lineTo(getX(targetNode.x), getY(targetNode.y));
-                    ctx.strokeStyle = "gray"; 
-                    ctx.strokeWidth = 4;
+                    ctx.strokeStyle = strokeStyles.routerConnection.color;
+                    ctx.lineWidth = strokeStyles.routerConnection.width;
                     ctx.stroke();
                     
                     // Mark this edge as processed
@@ -88,8 +88,8 @@ function renderNetwork(network) {
             ctx.beginPath();
             ctx.moveTo(getX(node.x), getY(node.y));
             ctx.lineTo(getX(parent.x), getY(parent.y));
-            ctx.strokeStyle = "blue"; 
-            ctx.lineWidth = 2;        
+            ctx.strokeStyle = strokeStyles.parentChildConnection.color;
+            ctx.lineWidth = strokeStyles.parentChildConnection.width;
             ctx.stroke();
         }
     }
@@ -98,11 +98,15 @@ function renderNetwork(network) {
     for (const id in network.nodes) {
         const node = network.nodes[id];
 
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = node.status === colorMap[node.status];
         ctx.beginPath();
         ctx.arc(getX(node.x),getY(node.y), node.size * canvas.width * sizeScale, 0, Math.PI *2);
         ctx.fillStyle = colorMap[node.status] || '#9197a6';
         ctx.fill();
     }
+
+    ctx.shadowBlur = 0;
     
 }
 
